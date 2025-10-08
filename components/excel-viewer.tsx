@@ -70,10 +70,10 @@ export default function ExcelViewer() {
     setIsDragging(false)
 
     const file = e.dataTransfer.files?.[0]
-    if (file && (file.name.endsWith(".xlsx") || file.name.endsWith(".xls"))) {
+    if (file && (file.name.endsWith(".xlsx") || file.name.endsWith(".xlsm") || file.name.endsWith(".xls"))) {
       processFile(file)
     } else {
-      alert("Excelファイル（.xlsx または .xls）を選択してください。")
+      alert("Excelファイル（.xlsx, .xlsm または .xls）を選択してください。")
     }
   }
 
@@ -113,7 +113,7 @@ export default function ExcelViewer() {
                 </Button>
               </label>
               <input id="file-upload" type="file" accept=".xlsx,.xls" onChange={handleFileChange} className="hidden" />
-              <p className="mt-4 text-sm text-muted-foreground">対応形式: .xlsx, .xls</p>
+              <p className="mt-4 text-sm text-muted-foreground">対応形式: .xlsx, .xlsm, .xls</p>
             </div>
           </CardContent>
         </Card>
