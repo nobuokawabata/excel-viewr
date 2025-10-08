@@ -25,7 +25,7 @@ export default function ExcelViewer() {
     reader.onload = (e) => {
       try {
         const data = e.target?.result
-        const workbook = XLSX.read(data, { type: "binary" })
+        const workbook = XLSX.read(data, { type: "array" })
 
         const sheetsData: SheetData[] = workbook.SheetNames.map((sheetName) => {
           const worksheet = workbook.Sheets[sheetName]
@@ -45,7 +45,7 @@ export default function ExcelViewer() {
       }
     }
 
-    reader.readAsBinaryString(file)
+    reader.readAsArrayBuffer(file)
   }, [])
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
