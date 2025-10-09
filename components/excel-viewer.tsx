@@ -6,7 +6,7 @@ import { useState, useCallback } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Upload, FileSpreadsheet, X } from "lucide-react"
+import { Upload, FileSpreadsheet, X, Download } from "lucide-react"
 import * as XLSX from "xlsx"
 
 type SheetData = {
@@ -82,6 +82,36 @@ export default function ExcelViewer() {
     setFileName("")
   }
 
+  const downloadSheetAsJson = (sheetData: SheetData) => {
+    const jsonString = JSON.stringify(sheetData.data, null, 2)
+    const blob = new Blob([jsonString], { type: "application/json" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = `${fileName.replace(/\.[^/.]+$/, "")}-${sheetData.name}.json`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+  }
+
+  const downloadAllSheetsAsJson = () => {
+    const allSheetsData: Record<string, (string | number)[][]> = {}
+    sheets.forEach((sheet) => {
+      allSheetsData[sheet.name] = sheet.data
+    })
+    const jsonString = JSON.stringify(allSheetsData, null, 2)
+    const blob = new Blob([jsonString], { type: "application/json" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = `${fileName.replace(/\.[^/.]+$/, "")}-all-sheets.json`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    URL.revokeObjectURL(url)
+  }
+
   return (
     <div className="mx-auto max-w-7xl">
       {sheets.length === 0 ? (
@@ -128,14 +158,25 @@ export default function ExcelViewer() {
                 </CardTitle>
                 <CardDescription className="mt-2">{sheets.length}個のシートが見つかりました</CardDescription>
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={handleClear}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                <X className="h-5 w-5" />
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={downloadAllSheetsAsJson}
+                  className="flex items-center gap-2"
+                >
+                  <Download className="h-4 w-4" />
+                  全シートをダウンロード
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={handleClear}
+                  className="text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-5 w-5" />
+                </Button>
+              </div>
             </div>
           </CardHeader>
           <CardContent>
@@ -149,7 +190,20 @@ export default function ExcelViewer() {
               </TabsList>
               {sheets.map((sheet) => (
                 <TabsContent key={sheet.name} value={sheet.name}>
-                  <SheetTable data={sheet.data} />
+                  <div className="space-y-4">
+                    <div className="flex justify-end">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => downloadSheetAsJson(sheet)}
+                        className="flex items-center gap-2"
+                      >
+                        <Download className="h-4 w-4" />
+                        このシートをダウンロード
+                      </Button>
+                    </div>
+                    <SheetTable data={sheet.data} />
+                  </div>
                 </TabsContent>
               ))}
             </Tabs>
